@@ -123,7 +123,7 @@ function snapshots(requests, request) {
                 "creationTime": request["creationTime"],
                 "completionTime": request["completionTime"],
                 "request": request["key"],
-                "class": "container-selected"
+                "class": "container-succesful"
             });
 
     }
@@ -217,7 +217,7 @@ async function updateLog() {
                     "time_taken": val["time_taken"],
                     "new_requests": val["new_requests"],
                     "queued_requests": val["queued_requests"],
-                    "class": "container-unselected"
+                    "class": "container-successful"
                 });
 
         }
