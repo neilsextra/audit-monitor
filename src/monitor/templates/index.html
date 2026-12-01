@@ -30,9 +30,10 @@
 <script type="text/template" id="snapshot-version">
   <div class="container left" style="width:325px;">
     <div class="${class}" id="snapshot-${time}">
-      <label style="font-weight:bold;left-margin:80px;">${time}</label>
-      <p style="font-size: 12px;">Time Take: ${time_taken}</p>
-      <p style="font-size: 12px;">Requests: [${new_requests}:${queued_requests}]</p>
+        <img style="position:absolute; left:5px; top:5px; width:26px; height:26px;" width="24" height="24" src="{{ url_for('static', filename='images/snapshot.svg') }}"</img>
+        <label style="font-weight:bold;left-margin:80px;">${time}</label>
+        <p style="font-size: 12px;">Time Take: ${time_taken}</p>
+        <p style="font-size: 12px;">Requests: [${new_requests}:${queued_requests}]</p>
     </div>
   </div>
 </script>
