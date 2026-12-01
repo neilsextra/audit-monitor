@@ -5,39 +5,54 @@
   margin: 0 auto;
 }
 
-/* The actual timeline (the vertical ruler) */
-.timeline::after {
-  content: '';
-  position: absolute;
-  width: 6px;
-  background-color: rgba(0, 0, 0, 0.08);
-  top: 0;
-  bottom: 0;
-  left: 19px;
-  margin-left: -3px;
-}
-
 /* Container around content */
-.container {
+.container-successful {
   padding: 10px 40px;
   position: relative;
-  background-color: rgba(0, 0, 0, 0.01);
-  margin-bottom: 10px;
+  background-color: inherit;
+
   width: 100%;
 }
 
 /* The circles on the timeline */
-.container::after {
+.container-successful::after {
   content: '';
   position: absolute;
-  width: 25px;
-  height: 25px;
-  left: 2px;
-  background-color: #fac296;
-  border: 4px solid #FF9F55;
-  top: 15px;
+  width: 10px;
+  height: 10px;
+  left: 10px;
+  background-color: #0dcc2d;
+  border: 2px solid #033d20;
+  top: 12px;
   border-radius: 50%;
   z-index: 1;
+}
+
+/* Container around content */
+.container-unsuccessful {
+  padding: 10px 40px;
+  position: relative;
+  background-color: inherit;
+
+  width: 100%;
+}
+
+/* The circles on the timeline */
+.container-unsuccessful::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: 10px;
+  background-color: #df3f4c;
+  border: 2px solid #2c0209;
+  top: 12px;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.container-unselected:hover {
+  background-color: rgba(0, 0, 0, 0.02);
 }
 
 /* Place the container to the right */
