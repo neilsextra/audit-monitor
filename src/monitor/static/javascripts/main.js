@@ -185,7 +185,7 @@ async function updateStatus() {
 
 }
 
-async function updateLog() {
+async function updateLog(offset = 0, length = 100) {
 
     try {
         var message = new Message();
@@ -200,10 +200,10 @@ async function updateLog() {
             document.getElementById("identity-client").value,
             document.getElementById("identity-secret").value,
             "log",
-            [1, 1000]);
+            [offset, length]);
 
         document.getElementById("snapshot-timeline").replaceChildren();
-        
+
         var template = document.getElementById("snapshot-version").text;
         var stringUtils = new StringUtils();
 
@@ -226,7 +226,7 @@ async function updateLog() {
 
     } catch (exception) {
 
-        if ( [401, 500].includes(exception.status)) {
+        if ([401, 500].includes(exception.status)) {
             if (exception.trace) {
                 console.log(exception.trace);
             } else {
@@ -408,7 +408,7 @@ window.onload = async function () {
     document.getElementById("ok-connect").addEventListener('click', async (e) => {
 
         document.getElementById("wait-dialog").showModal();
-        
+
         await updateStatus();
 
         if (await updateLog()) {
@@ -419,7 +419,7 @@ window.onload = async function () {
 
             document.getElementById("cancel-command-dialog").disabled = false;
             document.getElementById("command-dialog").close();
-        } 
+        }
 
     });
 
@@ -442,7 +442,10 @@ window.onload = async function () {
     document.getElementById("refresh-button").addEventListener('click', async (e) => {
 
         await updateStatus();
-        await updateLog();
+        await updateLog(
+            document.getElementById("snapshots-offset").value,
+            document.getElementById("snapshots-length").value
+         );
 
     });
 
@@ -509,6 +512,18 @@ window.onload = async function () {
             showError(exception.message);
 
         }
+
+    });
+
+    document.getElementById("snapshots-button").addEventListener('click', async (e) => {
+        document.getElementById("wait-dialog").showModal();
+
+        await updateLog(
+            document.getElementById("snapshots-offset").value,
+            document.getElementById("snapshots-length").value
+        );
+
+        document.getElementById("wait-dialog").close();
 
     });
 
@@ -588,7 +603,10 @@ window.onload = async function () {
 
             window.setTimeout(async function () {
                 await updateStatus();
-                await updateLog();
+                await updateLog(
+                    document.getElementById("snapshots-offset").value,
+                    document.getElementById("snapshots-length").value
+                );
             }, 1000);
 
             document.getElementById("snapshot-dialog").close();
@@ -680,6 +698,7 @@ window.onload = async function () {
     document.getElementById(`task-timeout`).addEventListener('input', function (event) {
         document.getElementById(`task-timeout-value`).innerHTML = event.target.value;
     });
+
     document.getElementById(`command-dialog`).addEventListener('input', function (event) {
         const container = document.getElementById('command-dialog');
         const fields = container.querySelectorAll('input, select, textarea');
