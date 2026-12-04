@@ -11,6 +11,7 @@
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/panelview.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/tablefixed.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/timeline.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/range.css') }}" />
 
     <style>
         textarea {
@@ -30,7 +31,7 @@
 <script type="text/template" id="snapshot-version">
   <div class="container left" style="width:325px;">
     <div class="${class}" id="snapshot-${time}">
-        <img style="position:absolute; left:5px; top:5px; width:26px; height:26px;" width="24" height="24" src="{{ url_for('static', filename='images/snapshot.svg') }}"</img>
+        <img style="position:absolute; left:10px; top:5px; width:26px; height:26px;" width="24" height="24" src="{{ url_for('static', filename='images/snapshot.svg') }}"</img>
         <label style="font-weight:bold;left-margin:80px;">${time}</label>
         <p style="font-size: 12px;">Time Take: ${time_taken}</p>
         <p style="font-size: 12px;">Requests: [${new_requests}:${queued_requests}]</p>
@@ -589,7 +590,53 @@
             <div id="snapshot-panel" class="tabcontent"
                 style="position:absolute; top:44px; left:0px; right:-2px; bottom:0px; overflow-x:hidden; overflow-y: auto;">
                 <div id="snapshot-timeline" class="timeline"
-                    style="position:absolute; top:10px; left:10px; right:10px; bottom:10px;">
+                    style="position:absolute; top:10px; left:10px; right:10px; bottom:70px;">
+                </div>
+                
+                <div id="snapshots-timeline-toolbar"
+                    style="position:absolute; left:0px; right:0px; bottom:0px; height:60px; border-top: 1px solid rgba(0, 0, 0, 0.2);">
+                    <label id="snapshots-label" style="position:absolute; left:10px; top:12px; font-weight:bold;"
+                        class="field timeline-select">Range:</label>
+
+                    <input type="number" id="snapshots-offset" class="timeline-select" name="offset" min="0"
+                        style="position:absolute; top:12px; width:45px; left:55px;" value="0"></input>
+
+                    <input type="range" id="snapshots-length" class="timeline-select" min="100" max="1000" value="100"
+                        step="10" list="snapshot-length-tickmarks"
+                        style="position:absolute; top:10px; width:270px; left:110px;"></input>
+
+                    <datalist id="snapshots-length-tickmarks">
+                        <option value="100"></option>
+                        <option value="200"></option>
+                        <option value="300"></option>
+                        <option value="400"></option>
+                        <option value="500"></option>
+                        <option value="600"></option>
+                        <option value="700"></option>
+                        <option value="800"></option>
+                        <option value="900"></option>
+                        <option value="1000"></option>
+                    </datalist>
+
+                    <div class="range-slider-labels"
+                        style="display:block; position:absolute; top:28px; width:290px; left:110px; ">
+                        <span class="range-tick-label">&nbsp;100</span>
+                        <span class="range-tick-label">200</span>
+                        <span class="range-tick-label">300</span>
+                        <span class="range-tick-label">400</span>
+                        <span class="range-tick-label">500</span>
+                        <span class="range-tick-label">600</span>
+                        <span class="range-tick-label">700</span>
+                        <span class="range-tick-label">800</span>
+                        <span class="range-tick-label">900</span>
+                        <span class="range-tick-label">1000</span>
+                    </div>
+
+                    <button id="snapshots-button" class="undecorated-small-button"
+                        style="position:absolute; right:10px; top:11px;">
+                        <img src="{{ url_for('static', filename='images/caret-right.svg') }}" width="18" , height="18"
+                            style="margin-top:2px;"></img>
+                    </button>
                 </div>
             </div>
         </div>
