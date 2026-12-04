@@ -104,6 +104,28 @@ class Command:
 
         return log, status_code, context
 
+    """
+    Create a table in the data lake
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    context : object
+        An area where the commands with the chain can populate various resources      
+    arguments: object (an array of strings)
+        Not used - empty
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+        The context to be passed to the command
+    """
     def create_table(self, action, parameters,  context, arguments = []):
         if not self.storage.table_exists(parameters["datalake_url"], 
             parameters["datalake_namespace"], 
@@ -135,7 +157,29 @@ class Command:
         self.monitor.message(f"[{action}] table - '{parameters["datalake_table_name"]}' dropped")
 
         return f"f[{action}] table - '{parameters["datalake_table_name"]}' dropped", 200, context
-      
+
+    """
+    Store the RENEWAL identity manager OAUTH token
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    context : object
+        An area where the commands with the chain can populate various resources      
+    arguments: object (an array of strings)
+        Not used - empty
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+        The context to be passed to the command
+    """      
     def set_tokens(self, action, parameters, context, arguments = []):
         response_get_tokens, status_code = self.accessor.get_tokens(parameters["identity_url"], 
                                                                    parameters["identity_userid"], 
@@ -167,6 +211,28 @@ class Command:
             self.monitor.message(message)
             return message, 301, context
  
+    """
+    Set and store the checkpoint time
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    context : object
+        An area where the commands with the chain can populate various resources      
+    arguments: object (an array of strings)
+        Not used - empty
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+        The context to be passed to the command
+    """ 
     def set_checkpoint(self, action, parameters, context, arguments = []):
 
         self.checkpointer.checkpoint(parameters, 0)
@@ -236,6 +302,28 @@ class Command:
         else:
             return f"[{action}] table - '{parameters["datalake_table_name"]}' required but does not exist and cannot be indexed", 401, context
 
+    """
+    Recreate the indexes store within the configuration record
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    context : object
+        An area where the commands with the chain can populate various resources      
+    arguments: object (an array of strings)
+        Not used - empty
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+        The context to be passed to the command
+    """ 
     def recreate_index(self, action, parameters, context, arguments = []):
 
         print(f"{json.dumps(context)}")
@@ -247,6 +335,25 @@ class Command:
 
         return self.create_index(action, parameters, parameters['datalake_table_name'], arguments)
           
+    """
+    Execute the chain of commands as specified by the 'action'
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    arguments: object (an array of strings)
+        Additional arguments for the commmand chain
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+    """
     def execute(self, parameters, action, arguments):
 
         parameters["datalake_table_name"] = urlparse(parameters["identity_url"]).hostname
@@ -285,6 +392,26 @@ class Command:
             return json.dumps({
                 "text": repr(error)
             }, sort_keys=True), 500
+
+    """
+    Call an individual command
+
+    Parameters
+    ----------
+    self : object
+        The owner object
+    action : string
+       The action 'see the enumeration'
+    parameters : object
+        An array of name/value parameters attached to the request    
+    arguments: object (an array of strings)
+        Additional arguments for the commmand chain
+
+    Return
+    ------
+        A string that comntains the success message or the exception reason
+        The REST status code 
+    """
 
     def call(self, action,  parameters, arguments):
         
