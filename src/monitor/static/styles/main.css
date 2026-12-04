@@ -93,6 +93,19 @@ h1 {
     font-family: "Lucida Console", "Courier New", monospace;
 }
 
+.undecorated-small-button {
+    border: none;
+    background: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.undecorated-small-button:hover {
+   
+    filter: invert(48%) sepia(79%) saturate(2476%) hue-rotate(86deg) brightness(70%) contrast(119%);
+
+}
+
 .wait {
     animation-name: waiting;
     animation-duration: 100.0s;
