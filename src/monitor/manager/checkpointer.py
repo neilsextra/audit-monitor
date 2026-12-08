@@ -19,7 +19,7 @@ class Checkpointer:
     self : object
         The owner object
     parameters : object
-        An array of name/value parameters
+        An array of name/value parameters attached to the request
     time : int
         The checkpoint time to save
     """
