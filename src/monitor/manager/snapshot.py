@@ -53,8 +53,55 @@ class Snapshot:
             The logger object - manager fo log messages
         """
         self.logger = logger
-        
-    def processor(self, worker_id: int, parameters:object, credential:object, indexes:object, task_queue: queue.Queue):
+
+    def set_request_row(self, request_id, creation_time):
+        """
+        Set a request row suiable for data lake ingestion
+
+        Parameters
+        ----------
+        request_id : string
+            The request's process idenitifiers
+        creation_time : string  
+            The request's details including the comments
+
+        Return
+        ------
+            An unprocessed row row with the columns populated
+        """
+        return {
+                "row_key": self.INPROGRESS_ROW_KEY,
+                "cell": [ 
+                    {
+                        "column": {
+                            "family": "text",
+                            "qualifier": f"{creation_time}{Snapshot.FIELD_SEPARATOR}{request_id}",
+                            "value": str(int(time.time()))
+                        }
+                    }     
+                ]
+            }
+
+                
+    def put_monitored(self, parameters:list, requests:object):
+        """
+        Parameters
+        ----------
+        parameters : list
+                The snapshot parameters - datalake connection, identity manager connection and snapshot peformance parameters 
+        requests : list
+                An array of requests ready for processing
+        """
+
+        if len(requests) != 0:
+            self.storage.bulk_put_row(parameters["datalake_url"], 
+                        parameters["datalake_namespace"],
+                        parameters["datalake_table_name"],
+                        parameters["datalake_userid"],
+                        parameters["datalake_password"],
+                        requests)
+            
+    def processor(self, worker_id: int, parameters:list, credential:object, indexes:object, task_queue: queue.Queue):
         """
         Task to process all the messages on the queue
 
@@ -62,14 +109,14 @@ class Snapshot:
         ----------
         self : object
             The owner object
-        parameters : object
-            An array of name/value parameters
+        parameters : list
+            An list of name/value parameters
         credential : string
             The OAuth token (base64 encoded)
-        indexes : array
-                an array off fields with an a request to index
+        indexes : list
+            An list of fields with an a request to index
         task_queue : queue.Queue
-                a FIFO queue of requests to 
+            A FIFO queue that contains the unprocessed requests
         """
         
         def new_references(indexes):
@@ -79,10 +126,10 @@ class Snapshot:
             Parameters
             ----------
             indexes : object
-                An array of indexes
+                A list of indexes
             Return
             ------
-                A pointer structure
+                An index pointer structure - cleared
             """
             references = {}
 
@@ -124,12 +171,12 @@ class Snapshot:
                     ]
                 }
 
-        def set_index_cells(index:object, details:object) -> object:
+        def set_index_cells(index:list, details:list) -> object:
             """
             Parameters
             ----------
-            index : object
-                The name of index
+            index : list
+                The index definition
             details : object
                 The detail's object
 
@@ -154,17 +201,51 @@ class Snapshot:
                     ]
             } if value != None else None
 
-        def put_snapshot(parameters:object, snapshots:object, references: object) -> None:
+        def add_snapshot(parameters:list, credential:str, process:list, summary:str, snapshots:list, processed:list, indexes:list):
             """
-            Put (Write) an array of completed requests (summary and history) to the data-lake
+            Parameters
+            ----------
+            parameters : list
+                 An list of name/value parameters   
+            credential : list
+                 The OAuth renewal token 
+            process : list
+                 The Request process (returned from identity manager)
+            summary : list
+                 The processes 
+            indexes : list
+                The index definition
+            """
+
+            request_details = self.accessor.get_request_details(parameters["identity_url"], 
+                                                                parameters["identity_client"],
+                                                                parameters["identity_secret"], 
+                                                                credential, 
+                                                                process['request_id'])
+            history = json.loads(request_details["response"])     
+            
+            snapshots.append(set_snapshot_cell(process['request_id'], summary,  history))
+
+            processed.append(process['column'])
+
+            for index in indexes:
+
+                column = set_index_cells(index,  processes[0])
+
+                if column != None:  
+                    references[index["index"]].append(column)
+
+        def put_snapshot(parameters:list, snapshots:list, references: list) -> None:
+            """
+            Put (Write) a list of completed requests (summary and history) to the data lake
 
             Parameters
             ----------
-            parameters : object
+            parameters : list
                 The snapshot parameters - datalake connection, identity manager connection and snapshot peformance parameters
-            snapshots : object
+            snapshots : list
                 The snapshot rows
-            references : object
+            references : list
                 The index entries
             """
 
@@ -186,7 +267,7 @@ class Snapshot:
                     references[reference]
             )
 
-        def clear_requests(parameters:object, requests:str) -> None:
+        def clear_requests(parameters:list, requests:list) -> None:
             """
             Parameters
             ----------
@@ -200,8 +281,6 @@ class Snapshot:
                 An snapshot row with the columns populated
             """
 
-            print(f"Deleting [requests queue]: {len(requests)}")
-
             for request in requests:
                 column = request.split(":")
                 
@@ -212,10 +291,7 @@ class Snapshot:
                                 parameters["datalake_table_name"],
                                 self.INPROGRESS_ROW_KEY,
                                 column[0],
-                                column[1])
-
-                print(f"Deleting: {column} = {status_code}")
-                
+                                column[1])            
 
         """
         Processing starts here for the task
@@ -224,6 +300,8 @@ class Snapshot:
 
         snapshots = []
         processed = []
+        skipped = []
+        expired = []
         references = new_references(indexes)
  
         start_timer = 0
@@ -233,13 +311,12 @@ class Snapshot:
             try:
                 start_timer = time.perf_counter()
                 
-                request = task_queue.get(timeout=1000)
+                request = task_queue.get(timeout=int(parameters["task_timeout"]))
             
                 if (request == "close"):   
                     self.monitor.message(f"[{worker_id}] worker - close received...")
                     break
 
-                print(request)
                 process = json.loads(request)
 
                 request_details = self.accessor.get_request(parameters["identity_url"], 
@@ -252,38 +329,58 @@ class Snapshot:
 
                 processes = summary["processes"] if "processes" in summary else []
 
-                if (len(processes) > 0 and "processStatus" in processes[0] and processes[0]["processStatus"] == "Completed"):
-                    request_details = self.accessor.get_request_details(parameters["identity_url"], 
+                if (len(processes) > 0 and "processStatus" in processes[0]):
+                    self.monitor.message(f"[{worker_id}] processing - ({process['request_id']}) : {processes[0]["processStatus"]}")
+
+                    add_snapshot(parameters, credential, process, processes[0], snapshots, processed, indexes)
+
+                    if (processes[0]["processStatus"] in ["Completed", "Terminated"]):
+                        request_details = self.accessor.get_request_details(parameters["identity_url"], 
                                                                             parameters["identity_client"],
                                                                             parameters["identity_secret"], 
                                                                             credential, 
                                                                             process['request_id'])
-                    history = json.loads(request_details["response"])     
-                    snapshots.append(set_snapshot_cell(process['request_id'], processes[0],  history))
- 
-                    processed.append(process['column'])
+                        history = json.loads(request_details["response"])     
+                        snapshots.append(set_snapshot_cell(process['request_id'], processes[0],  history))
+                        processed.append(process['column'])
 
-                    for index in indexes:
-           
-                        column = set_index_cells(index,  processes[0])
+                        for index in indexes:
+                            column = set_index_cells(index,  processes[0])
 
-                        if column != None:  
-                            references[index["index"]].append(column)
-                                 
-                    if (len(snapshots) >= parameters["batch_size"]):
-                        self.logger.info(f"[{worker_id}] - {len(snapshots)} - storing")
-                        
-                        put_snapshot(parameters, snapshots, references)    
-                        clear_requests(parameters, processed)   
- 
-                        snapshots.clear()  
-                        processed.clear()                      
+                            if column != None:  
+                                references[index["index"]].append(column)
+                                    
+                        if (len(snapshots) >= parameters["batch_size"]):
+                            self.logger.info(f"[{worker_id}] - {len(snapshots)} - storing")
+                            
+                            put_snapshot(parameters, snapshots, references)    
+                            clear_requests(parameters, processed)   
 
-                        for index in references.keys():
-                            references[index] = []
+                            snapshots.clear()  
+                            processed.clear()                      
 
-                    self.monitor.add_counter(Monitor.THROUGHPUT, len(json.dumps(snapshots, separators=(',', ':'))))
-                    self.monitor.add_counter(Monitor.TIMES, (time.perf_counter() - start_timer) * 1000)
+                            for index in references.keys():
+                                references[index].clear()
+                                
+                        self.monitor.add_counter(Monitor.THROUGHPUT, len(json.dumps(snapshots, separators=(',', ':'))))
+                        self.monitor.add_counter(Monitor.TIMES, (time.perf_counter() - start_timer) * 1000)
+
+                    else: 
+                        days_apart =  abs(int(time.time()) - int(process['creation_time'])) // 86400
+
+                        if (days_apart > int(parameters["retain_period"])):
+                            self.monitor.inc_counter(Monitor.EXPIRED)
+                            self.monitor.message(f"[{worker_id}] expiring - ({process['request_id']}) : {parameters["retain_period"]} : {process['creation_time']} - {days_apart}")
+                            processed.append(process['column'])
+                        else:
+                            skipped.append(self.set_request_row(process['request_id'], process['creation_time']))
+                            self.monitor.inc_counter(Monitor.SKIPPED)
+                                   
+                        if (len(skipped) >= parameters["batch_size"]):
+                            clear_requests(parameters, processed)
+                            self.put_monitored(parameters, skipped) 
+                            skipped.clear()
+                            processed.clear()
 
             except queue.Empty:
                 continue
@@ -298,11 +395,14 @@ class Snapshot:
             self.logger.info(f"[{worker_id}] worker - {counter} - {len(snapshots)} - storing")
                  
             put_snapshot(parameters, snapshots, references)   
-            clear_requests(parameters, processed)        
-            
+            clear_requests(parameters, processed)  
+
             self.monitor.add_counter(Monitor.THROUGHPUT, len(json.dumps(snapshots, separators=(',', ':'))))
             self.monitor.add_counter(Monitor.TIMES, (time.perf_counter() - start_timer) * 1000)           
 
+        if (len(skipped) >= parameters["batch_size"]):
+            self.put_monitored(parameters, skipped) 
+      
         self.monitor.message(f"[{worker_id}] worker - thread terminated")
 
         task_queue.task_done()
@@ -350,13 +450,13 @@ class Snapshot:
 
             return checkpoint_time, credential, indexes
 
-        def get_requests(parameters:object, checkpoint_time:str) -> object:
+        def get_requests(parameters:list, checkpoint_time:str) -> object:
             """
             Get all the requests greater than the creation time
 
             Parameters
             ----------
-            parameters : object
+            parameters : list
                  The snapshot parameters - datalake connection, identity manager connection and snapshot peformance parameters
             creation_time : string  
                 The request's details including the comments
@@ -369,54 +469,9 @@ class Snapshot:
                     the number of new requests
             """
 
-            def set_request_row(request_id, creation_time, process_status):
-                """
-                Set a request row suiable for data lake ingestion
-
-                Parameters
-                ----------
-                request_id : string
-                    The request's process idenitifiers
-                creation_time : string  
-                    The request's details including the comments
-    
-                Return
-                ------
-                    An unprocessed row row with the columns populated
-                """
-                return {
-                        "row_key": self.INPROGRESS_ROW_KEY,
-                        "cell": [ 
-                            {
-                                "column": {
-                                    "family": "text",
-                                    "qualifier": f"{creation_time}{Snapshot.FIELD_SEPARATOR}{request_id}",
-                                    "value": str(int(time.time()) if process_status == 0 else 0)
-                                }
-                            }     
-                        ]
-                    }
-            
-            def put_requests(requests:object):
-                """
-                Parameters
-                ----------
-                requests : object(array)
-                        An array of requests for processing
-                 """
-
-                if len(requests) != 0:
-                    self.storage.bulk_put_row(parameters["datalake_url"], 
-                                parameters["datalake_namespace"],
-                                parameters["datalake_table_name"],
-                                parameters["datalake_userid"],
-                                parameters["datalake_password"],
-                                requests)
-
-            request_count = 0
             requests = []
+            request_count = 0
 
-            
             while True:  
                 response = self.accessor.get_requests(parameters["identity_url"], 
                                                     parameters["identity_client"], 
@@ -427,7 +482,7 @@ class Snapshot:
                                                     checkpoint_time)
                
                 for request in response["requests"]:
-                    requests.append(set_request_row(request['requestId'], request['creationTime'], request["processStatus"]))                  
+                    requests.append(self.set_request_row(request['requestId'], request['creationTime']))                  
                     request_count += 1
 
                     checkpoint_time = request['creationTime']
@@ -436,17 +491,16 @@ class Snapshot:
 
                 self.monitor.message(f"[snapshot]:  ({response["status_code"]}) - {len(response["requests"])}") 
 
-                put_requests(requests) 
+                self.put_monitored(parameters, requests) 
                 
                 if len(response["requests"]) != parameters["page_size"]:    
                     break; 
                 else:
-                    requests.clear()
-                            
+                    requests.clear()                           
 
             return request_count, checkpoint_time
     
-        def queue_requests(parameters:object, task_queue:object):
+        def queue_requests(parameters:list, task_queue:object):
             """
             Write the request id, etc to the task queue
             
@@ -461,6 +515,7 @@ class Snapshot:
             ------
                 An unprocessed row row with the columns populated
             """
+
             next = 0
             queue_length = 0
             batch_count = 0
@@ -478,14 +533,21 @@ class Snapshot:
                 for column in config:
 
                     parts = re.split(r'[:-]+', column["col"])
- 
-                    task_queue.put(json.dumps({
-                            "column": column["col"],
-                            "family": parts[0],
-                            "request_id": parts[2],
-                            "creation_time": parts[1],
-                            "review_time": column["val"]
-                    }, separators=(',', ':')))
+                    
+                    days_apart =  abs(int(time.time()) - int(column["val"])) // 86400
+
+                    if (days_apart == 0 or days_apart >= int(parameters["check_frequency"])):
+                        task_queue.put(json.dumps({
+                                "column": column["col"],
+                                "family": parts[0],
+                                "request_id": parts[2],
+                                "creation_time": parts[1],
+                                "review_time": column["val"]
+                        }, separators=(',', ':')))
+                    else:
+                        self.monitor.message(f"[snapshot]: skipped - ({parts[2]}):{parts[1]} - {column["val"]}" +
+                                             f" - {parameters["check_frequency"]}:{days_apart}")    
+                        self.monitor.inc_counter(Monitor.SKIPPED)
 
                 next += int(parameters["scan_size"])
 
