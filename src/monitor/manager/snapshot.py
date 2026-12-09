@@ -393,6 +393,7 @@ class Snapshot:
             
             except Exception as error:
                 self.monitor.message(f"[Task] error {repr(error)}")
+                self.monitor.inc(Monitor.EXCEPTIONS)
                 return
 
         self.monitor.message(f"[{worker_id}] thread terminating...")
