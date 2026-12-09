@@ -9,6 +9,8 @@ var barchartThroughput = null;
 var barchartPuts = null;
 var barchartRequests = null;
 var barchartExecuteTime = null;
+var barchartSkipped = null;
+var barchartExpired = null;
 
 /**
  * Convert a date to epoch time
@@ -164,12 +166,17 @@ async function updateStatus() {
     barchartRequests.setOptimumScale(counters.requests);
     barchartExecuteTime.setOptimumScale(counters.times);
     barchartPuts.setOptimumScale(counters.puts);
+    barchartSkipped.setOptimumScale(counters.skipped);
+    barchartExpired.setOptimumScale(counters.expired);
 
     barchartThroughput.draw(counters.throughput, currentHour, "#008080", "#ccffff", 2);
     barchartPuts.draw(counters.puts, currentHour, "#008080", "#ccffff", 0);
 
     barchartRequests.draw(counters.requests, currentHour, "#008080", "#ccffff", 0);
     barchartExecuteTime.draw(counters.times, currentHour, "#008080", "#ccffff", 0);
+
+    barchartSkipped.draw(counters.skipped, currentHour, "#008080", "#ccffff", 0);
+    barchartExpired.draw(counters.expired, currentHour, "#008080", "#ccffff", 0);
 
     document.getElementById("throughput-label").innerHTML =
         `Throughput Datalake (Units : ${barchartThroughput.precision}) - ${Math.trunc(counters.throughput[currentHour] / barchartThroughput.precision)}`;
@@ -182,6 +189,12 @@ async function updateStatus() {
 
     document.getElementById("execute-times-label").innerHTML =
         `Execution Time (Units : ${barchartExecuteTime.precision}) - ${Math.trunc(counters.times[currentHour] / barchartExecuteTime.precision)}`;
+
+    document.getElementById("skipped-label").innerHTML =
+        `Skipped Requests (Units : ${barchartSkipped.precision}) - ${Math.trunc(counters.expired[currentHour] / barchartSkipped.precision)}`;
+
+    document.getElementById("expired-label").innerHTML =
+        `Expired Requests (Units : ${barchartExpired.precision}) - ${Math.trunc(counters.expired[currentHour] / barchartExpired.precision)}`;
 
 }
 
@@ -715,6 +728,8 @@ window.onload = async function () {
     barchartPuts = new BarChart("puts-container", 24);
     barchartRequests = new BarChart("executes-container", 24);
     barchartExecuteTime = new BarChart("execute-times-container", 24);
+    barchartSkipped = new BarChart("skipped-container", 24);
+    barchartExpired = new BarChart("expired-container", 24);
 
     var panelView = new PanelView("static/images/expand.svg", "static/images/contract.svg");
 
@@ -722,6 +737,8 @@ window.onload = async function () {
     panelView.decorate("puts-collapse", "throughput-collapse-image", "throughput-container", true);
     panelView.decorate("executes-collapse", "executes-collapse-image", "executes-container", true);
     panelView.decorate("execute-times-collapse", "execute-times-collapse-image", "execute-times-container", true);
+    panelView.decorate("skipped-collapse", "skipped-collapse-image", "skipped-container", true);
+    panelView.decorate("expired-collapse", "expired-collapse-image", "expired-container", true);
 
     activateTabs('configuration-tabs', 'datalake-panel', 'configuration-tab1');
     activateTabs('info-tabs', 'summary-panel', 'info-tab1');
