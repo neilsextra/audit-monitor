@@ -295,7 +295,7 @@
                         <option value="100"></option>
                     </datalist>
 
-                     <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
                         <span class="slider-tick-label" style="margin-right:34px;">10</span>
                         <span class="slider-tick-label" style="margin-right:36px;">20</span>
                         <span class="slider-tick-label" style="margin-right:36px;">30</span>
@@ -306,7 +306,7 @@
                         <span class="slider-tick-label" style="margin-right:36px;">80</span>
                         <span class="slider-tick-label" style="margin-right:36px;">90</span>
                         <span class="slider-tick-label" style="margin-right:38px;">100</span>
-                  </div>                
+                    </div>
                 </div>
 
                 <div class="execution-option" style="height:40px; width:600px;">
@@ -342,7 +342,7 @@
                         <span class="slider-tick-label" style="margin-right:36px;">80</span>
                         <span class="slider-tick-label" style="margin-right:36px;">90</span>
                         <span class="slider-tick-label" style="margin-right:38px;">100</span>
-                  </div>
+                    </div>
                 </div>
 
                 <div class="execution-option" style="width:600px; height:40px;">
@@ -489,7 +489,7 @@
                     </div>
                 </div>
 
-                
+
                 <div class="execution-option" style="width:600px; height:40px;">
                     <label for="task-timeout"
                         style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
@@ -588,11 +588,13 @@
             </div>
 
             <div id="snapshot-panel" class="tabcontent"
-                style="position:absolute; top:44px; left:0px; right:-2px; bottom:0px; overflow-x:hidden; overflow-y: auto;">
-                <div id="snapshot-timeline" class="timeline"
-                    style="position:absolute; top:10px; left:10px; right:10px; bottom:70px;">
+                style="position:absolute; top:44px; left:0px; right:-2px; bottom:0px;">
+                <div style="position:absolute; top:10px; left:10px; right:10px; bottom:70px; overflow-y: auto; overflow-x:hidden; ">
+                    <div id="snapshot-timeline" class="timeline"
+                        style="position:absolute; top:0; left:0; right:0; bottom:0px;">
+                    </div>
                 </div>
-                
+
                 <div id="snapshots-timeline-toolbar"
                     style="position:absolute; left:0px; right:0px; bottom:0px; height:60px; border-top: 1px solid rgba(0, 0, 0, 0.2);">
                     <label id="snapshots-label" style="position:absolute; left:10px; top:12px; font-weight:bold;"
@@ -610,7 +612,7 @@
                         <option value="200"></option>
                         <option value="300"></option>
                         <option value="400"></option>
-                        <option value="500"></option>
+                        <option value="500"></option>s
                         <option value="600"></option>
                         <option value="700"></option>
                         <option value="800"></option>
@@ -700,7 +702,7 @@
                 style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
             </div>
 
-           <div
+            <div
                 style="position:relative; height:20px; font-size:12px; margin-top:5px; margin-left:10px; margin-bottom:15px;">
                 <button id="skipped-collapse" class="undecorated-button" style="width:18px; height:16px;">
                     <img id="skipped-collapse-image" src="{{ url_for('static', filename='images/expand.svg') }}"
@@ -713,7 +715,7 @@
                 style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
             </div>
 
-           <div
+            <div
                 style="position:relative; height:20px; font-size:12px; margin-top:5px; margin-left:10px; margin-bottom:15px;">
                 <button id="expired-collapse" class="undecorated-button" style="width:18px; height:16px;">
                     <img id="expired-collapse-image" src="{{ url_for('static', filename='images/expand.svg') }}"
