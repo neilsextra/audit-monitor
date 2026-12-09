@@ -7,25 +7,30 @@ class Command:
     class Actions(Enum):
         GET_CONFIGURATION = 'get_configuration'
 
+    """
+    Special table rows
+    """
     CONFIGURATION_ROW = "$"
     LOG_ROW_KEY = "-"
  
-    def __init__(self, monitor, accessor, checkpointer, storage) -> None:
+    def __init__(self:object, monitor:object, accessor:object, register:object, storage:object) -> None:
         """
         Parameters
         ----------
         self : object
             The 'self' owner object
         monitor : object
-             The 'monitor' manages the logs and performance counters
+            The 'monitor' manages the logs and performance counters
+        accessor : object
+            The interface between Audit Monitor and the Identity Manager
         storage : object
-              The 'storage' serializes the requests data to permanent storage within the datalake
+            The 'storage' serializes the requests data to permanent storage within the datalake
         """
 
         self.monitor = monitor      
         self.accessor = accessor
         self.storage = storage
-        self.checkpointer = checkpointer
+        self.register = register
         
         self.commands = {
             "reset": [self.get_configuration, self.drop_table, self.create_table, self.set_tokens, self.set_checkpoint, self.recreate_index],
@@ -55,7 +60,28 @@ class Command:
         self.storage.set_logger(logger)
 
     def get_configuration(self, action, parameters, context, arguments = []):
+        """
+        Get the Configuration the record idenitifed by '$' row key in the host table within the data lake.
 
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        context : object
+            An area where the commands with the chain can populate various resources      
+        arguments: object (an array of strings)
+            Not used - empty
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """
         config, status_code = self.storage.get_row(parameters["datalake_url"],  
                                             parameters["datalake_userid"], 
                                             parameters["datalake_password"], 
@@ -91,7 +117,29 @@ class Command:
             }
         }           
 
-    def get_log(self, action, parameters, context, arguments = []):
+    def get_log(self:object, action:str, parameters:list, context:list, arguments:list = []):
+        """
+        Get the Log record
+
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        context : object
+            An area where the commands with the chain can populate various resources      
+        arguments: object (an array of strings)
+            Not used - empty
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """
    
         log, status_code = self.storage.get_columns(parameters["datalake_url"],  
                                               parameters["datalake_userid"], 
@@ -104,29 +152,31 @@ class Command:
 
         return log, status_code, context
 
-    """
-    Create a table in the data lake
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    context : object
-        An area where the commands with the chain can populate various resources      
-    arguments: object (an array of strings)
-        Not used - empty
-
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-        The context to be passed to the command
-    """
     def create_table(self, action, parameters,  context, arguments = []):
+        """
+        Create a table in the data lake
+
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        context : object
+            An area where the commands with the chain can populate various resources      
+        arguments: object (an array of strings)
+            Not used - empty
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """
+
         if not self.storage.table_exists(parameters["datalake_url"], 
             parameters["datalake_namespace"], 
             parameters["datalake_userid"], 
@@ -149,6 +199,28 @@ class Command:
             return f"[{action}] table - '{parameters["datalake_table_name"]}' exists", 302, context
     
     def drop_table(self, action, parameters, context, arguments = []):
+        """
+        Drop the nominated table identified by the 'datalake table name' parameter fro the data lake.
+
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        context : object
+            An area where the commands with the chain can populate various resources      
+        arguments: object (an array of strings)
+            Not used - empty
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """
         self.storage.drop_table(parameters["datalake_url"], 
                                 parameters["datalake_namespace"], 
                                 parameters["datalake_userid"], 
@@ -158,29 +230,30 @@ class Command:
 
         return f"f[{action}] table - '{parameters["datalake_table_name"]}' dropped", 200, context
 
-    """
-    Store the RENEWAL identity manager OAUTH token
+    
+    def set_tokens(self, action:str, parameters:list, context, arguments:list = []):
+        """
+        Store the RENEWAL identity manager OAUTH token
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    context : object
-        An area where the commands with the chain can populate various resources      
-    arguments: object (an array of strings)
-        Not used - empty
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        context : object
+            An area where the commands with the chain can populate various resources      
+        arguments: object (an array of strings)
+            Not used - empty
 
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-        The context to be passed to the command
-    """      
-    def set_tokens(self, action, parameters, context, arguments = []):
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """         
         response_get_tokens, status_code = self.accessor.get_tokens(parameters["identity_url"], 
                                                                    parameters["identity_userid"], 
                                                                    parameters["identity_password"],  
@@ -211,38 +284,59 @@ class Command:
             self.monitor.message(message)
             return message, 301, context
  
-    """
-    Set and store the checkpoint time
+    def set_checkpoint(self:object, action:str, parameters:list, context:list, arguments:list = []):
+        """
+        Set and store the checkpoint time
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    context : object
-        An area where the commands with the chain can populate various resources      
-    arguments: object (an array of strings)
-        Not used - empty
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : list
+            An array of name/value parameters attached to the request    
+        context : list
+            An area where the commands with the chain can populate various resources      
+        arguments: list (an array of strings)
+            Not used - empty
 
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-        The context to be passed to the command
-    """ 
-    def set_checkpoint(self, action, parameters, context, arguments = []):
-
-        self.checkpointer.checkpoint(parameters, 0)
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """ 
+        self.register.checkpoint(parameters, 0)
         
         self.monitor.message(f"[{action}] table - '{parameters["datalake_table_name"]}' timestamp set")
         
         return f"[{action}] table - '{parameters["datalake_table_name"]}' timestamp set", 200, context
 
-    def create_index(self, action, parameters, context, arguments = []):
-        
+    def create_index(self:object, action:str, parameters:list, context:list, arguments:list = []):
+        """
+        Create an index for a spcific filed contained within the request's summary
+
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+        The action 'see the enumeration'
+        parameters : list
+            An array of name/value parameters attached to the request    
+        context : list
+            An area where the commands with the chain can populate various resources      
+        arguments: list (an array of strings)
+            Not used - empty
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """ 
+       
         if self.storage.table_exists(parameters["datalake_url"], 
             parameters["datalake_namespace"], 
             parameters["datalake_userid"], 
@@ -302,30 +396,29 @@ class Command:
         else:
             return f"[{action}] table - '{parameters["datalake_table_name"]}' required but does not exist and cannot be indexed", 401, context
 
-    """
-    Recreate the indexes store within the configuration record
+    def recreate_index(self:object, action:str, parameters:list, context:list, arguments:list = []):
+        """
+        Recreate the indexes store within the configuration record in the primary table identified by the host name
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    context : object
-        An area where the commands with the chain can populate various resources      
-    arguments: object (an array of strings)
-        Not used - empty
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : list
+            An array of name/value parameters attached to the request    
+        context : list
+            An area where the commands with the chain can populate various resources      
+        arguments: list (an array of strings)
+            Not used - empty
 
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-        The context to be passed to the command
-    """ 
-    def recreate_index(self, action, parameters, context, arguments = []):
-
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+            The context to be passed to the command
+        """ 
         print(f"{json.dumps(context)}")
 
         args = []
@@ -334,28 +427,28 @@ class Command:
             args.append(context['configuration']['indexes']['field'])
 
         return self.create_index(action, parameters, parameters['datalake_table_name'], arguments)
-          
-    """
-    Execute the chain of commands as specified by the 'action'
+ 
+    def execute(self, parameters:list, action:str, arguments:list):    
+        """
+        Execute the chain of commands as specified by the 'action'
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    arguments: object (an array of strings)
-        Additional arguments for the commmand chain
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        arguments: object (an array of strings)
+            Additional arguments for the commmand chain
 
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-    """
-    def execute(self, parameters, action, arguments):
-
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+        """
+        
         parameters["datalake_table_name"] = urlparse(parameters["identity_url"]).hostname
 
         self.monitor.message(f"[command] processing command {action} ...")
@@ -393,26 +486,27 @@ class Command:
                 "text": repr(error)
             }, sort_keys=True), 500
 
-    """
-    Call an individual command
 
-    Parameters
-    ----------
-    self : object
-        The owner object
-    action : string
-       The action 'see the enumeration'
-    parameters : object
-        An array of name/value parameters attached to the request    
-    arguments: object (an array of strings)
-        Additional arguments for the commmand chain
-
-    Return
-    ------
-        A string that comntains the success message or the exception reason
-        The REST status code 
-    """
 
     def call(self, action,  parameters, arguments):
+        """
+        Call an individual command
+
+        Parameters
+        ----------
+        self : object
+            The owner object
+        action : string
+            The action 'see the enumeration'
+        parameters : object
+            An array of name/value parameters attached to the request    
+        arguments: object (an array of strings)
+            Additional arguments for the commmand chain
+
+        Return
+        ------
+            A string that comntains the success message or the exception reason
+            The REST status code 
+        """
         
         return self.actions[action](action.value, parameters, {}, arguments)
