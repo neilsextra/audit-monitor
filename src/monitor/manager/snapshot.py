@@ -19,7 +19,7 @@ class Snapshot:
 
     FIELD_SEPARATOR = "-"
  
-    def __init__(self, monitor, accessor, storage, checkpointer, command) -> None:
+    def __init__(self, monitor, accessor, storage, register, command) -> None:
         """
         Instantiate the object - called from the 'container' 
 
@@ -38,7 +38,7 @@ class Snapshot:
         self.monitor = monitor
         self.accessor = accessor
         self.storage = storage
-        self.checkpointer = checkpointer
+        self.register = register
         self.command = command
           
     def set_logger(self, logger):
@@ -267,11 +267,13 @@ class Snapshot:
                     references[reference]
             )
 
-        def clear_requests(parameters:list, requests:list) -> None:
+        def drop_requests(parameters:list, requests:list) -> None:
             """
+            Drop the request from the persistent request queue
+
             Parameters
             ----------
-           parameters : object
+            parameters : object
                 The snapshot parameters - datalake connection, identity manager connection and snapshot peformance parameters
             requests : object  
                 The request's queue to clear
@@ -294,7 +296,7 @@ class Snapshot:
                                 column[1])            
 
         """
-        Processing starts here for the task
+        Nain processing begin here for each initiated task
         """                          
         self.monitor.message(f"[{worker_id}] worker - started processing...")
 
@@ -354,7 +356,7 @@ class Snapshot:
                             self.logger.info(f"[{worker_id}] - {len(snapshots)} - storing")
                             
                             put_snapshot(parameters, snapshots, references)    
-                            clear_requests(parameters, processed)   
+                            drop_requests(parameters, processed)   
 
                             snapshots.clear()  
                             processed.clear()                      
@@ -371,16 +373,20 @@ class Snapshot:
                         if (days_apart > int(parameters["retain_period"])):
                             self.monitor.inc_counter(Monitor.EXPIRED)
                             self.monitor.message(f"[{worker_id}] expiring - ({process['request_id']}) : {parameters["retain_period"]} : {process['creation_time']} - {days_apart}")
-                            processed.append(process['column'])
+                            expired.append(process['column'])
+                            
+                            if (len(expired) >= parameters["batch_size"]):
+                                drop_requests(parameters, expired)
+                                expired.clear()
+
                         else:
                             skipped.append(self.set_request_row(process['request_id'], process['creation_time']))
                             self.monitor.inc_counter(Monitor.SKIPPED)
                                    
-                        if (len(skipped) >= parameters["batch_size"]):
-                            clear_requests(parameters, processed)
-                            self.put_monitored(parameters, skipped) 
-                            skipped.clear()
-                            processed.clear()
+                            if (len(skipped) >= parameters["batch_size"]):
+                                self.put_monitored(parameters, skipped) 
+                                drop_requests(parameters, skipped)
+                                skipped.clear()
 
             except queue.Empty:
                 continue
@@ -395,14 +401,17 @@ class Snapshot:
             self.logger.info(f"[{worker_id}] worker - {counter} - {len(snapshots)} - storing")
                  
             put_snapshot(parameters, snapshots, references)   
-            clear_requests(parameters, processed)  
+            drop_requests(parameters, processed)  
 
             self.monitor.add_counter(Monitor.THROUGHPUT, len(json.dumps(snapshots, separators=(',', ':'))))
             self.monitor.add_counter(Monitor.TIMES, (time.perf_counter() - start_timer) * 1000)           
 
-        if (len(skipped) >= parameters["batch_size"]):
-            self.put_monitored(parameters, skipped) 
-      
+        if (len(skipped) > 0):
+             self.put_monitored(parameters, skipped) 
+        
+        if (len(expired) > 0):
+              drop_requests(parameters, expired) 
+        
         self.monitor.message(f"[{worker_id}] worker - thread terminated")
 
         task_queue.task_done()
@@ -629,7 +638,7 @@ class Snapshot:
             for thread in threads:
                 thread.join(timeout=int(parameters["task_timeout"]))
 
-            self.checkpointer.checkpoint(parameters, checkpoint_time)
+            self.register.checkpoint(parameters, checkpoint_time)
                 
             self.monitor.message(f"[snapshot]: checkpoint written - {checkpoint_time}") 
               
