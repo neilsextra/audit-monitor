@@ -429,9 +429,10 @@ window.onload = async function () {
             enable("server-action");
 
             document.getElementById("wait-dialog").close();
-
             document.getElementById("cancel-command-dialog").disabled = false;
+            document.getElementById("log-messages").style.display = "inline-block";
             document.getElementById("command-dialog").close();
+            
         }
 
     });
