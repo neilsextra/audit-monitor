@@ -11,6 +11,7 @@ var barchartRequests = null;
 var barchartExecuteTime = null;
 var barchartSkipped = null;
 var barchartExpired = null;
+var barchartExceptions = null;
 
 /**
  * Convert a date to epoch time
@@ -168,7 +169,8 @@ async function updateStatus() {
     barchartPuts.setOptimumScale(counters.puts);
     barchartSkipped.setOptimumScale(counters.skipped);
     barchartExpired.setOptimumScale(counters.expired);
-
+    barchartExceptions.setOptimumScale(counters.exceptions);
+    
     barchartThroughput.draw(counters.throughput, currentHour, "#008080", "#ccffff", 2);
     barchartPuts.draw(counters.puts, currentHour, "#008080", "#ccffff", 0);
 
@@ -177,6 +179,8 @@ async function updateStatus() {
 
     barchartSkipped.draw(counters.skipped, currentHour, "#008080", "#ccffff", 0);
     barchartExpired.draw(counters.expired, currentHour, "#008080", "#ccffff", 0);
+
+    barchartExceptions.draw(counters.exceptions, currentHour, "#008080", "#ccffff", 0);
 
     document.getElementById("throughput-label").innerHTML =
         `Throughput Datalake (Units : ${barchartThroughput.precision}) - ${Math.trunc(counters.throughput[currentHour] / barchartThroughput.precision)}`;
@@ -195,6 +199,9 @@ async function updateStatus() {
 
     document.getElementById("expired-label").innerHTML =
         `Expired Requests (Units : ${barchartExpired.precision}) - ${Math.trunc(counters.expired[currentHour] / barchartExpired.precision)}`;
+    
+    document.getElementById("exceptions-label").innerHTML =
+        `Task Exceptions (Units : ${barchartExceptions.precision}) - ${Math.trunc(counters.exceptions[currentHour] / barchartExceptions.precision)}`;
 
 }
 
@@ -431,6 +438,7 @@ window.onload = async function () {
             document.getElementById("wait-dialog").close();
             document.getElementById("cancel-command-dialog").disabled = false;
             document.getElementById("log-messages").style.display = "inline-block";
+            document.getElementById("message-panel").style.backgroundColor = "rgba(255, 255, 255, 1.0)"
             document.getElementById("command-dialog").close();
             
         }
@@ -731,6 +739,7 @@ window.onload = async function () {
     barchartExecuteTime = new BarChart("execute-times-container", 24);
     barchartSkipped = new BarChart("skipped-container", 24);
     barchartExpired = new BarChart("expired-container", 24);
+    barchartExceptions = new BarChart("exceptions-container", 24);
 
     var panelView = new PanelView("static/images/expand.svg", "static/images/contract.svg");
 
@@ -740,6 +749,7 @@ window.onload = async function () {
     panelView.decorate("execute-times-collapse", "execute-times-collapse-image", "execute-times-container", true);
     panelView.decorate("skipped-collapse", "skipped-collapse-image", "skipped-container", true);
     panelView.decorate("expired-collapse", "expired-collapse-image", "expired-container", true);
+    panelView.decorate("exceptions-collapse", "exceptions-collapse-image", "exceptions-container", true);
 
     activateTabs('configuration-tabs', 'datalake-panel', 'configuration-tab1');
     activateTabs('info-tabs', 'summary-panel', 'info-tab1');
