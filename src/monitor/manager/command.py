@@ -451,7 +451,7 @@ class Command:
         
         parameters["datalake_table_name"] = urlparse(parameters["identity_url"]).hostname
 
-        self.monitor.message(f"[command] processing command {action} ...")
+        self.monitor.message(f"[command] processing command - '{action}' ...")
         
         try:
             commands = self.commands[action];
