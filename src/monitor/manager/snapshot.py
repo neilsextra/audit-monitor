@@ -186,7 +186,7 @@ class Snapshot:
                 only if the index field is present in the data
             """
             
-            value = reduce(operator.getitem, index["field"].split("/"), details)
+            value = reduce(operator.getitem, index["field"].split("/"), details).strip().lower()
 
             return {
                     "row_key": value,
