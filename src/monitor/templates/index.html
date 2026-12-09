@@ -275,8 +275,8 @@
             <div class="execution-options" style="border: 1px solid rgba(0, 0, 0, 0.2);">
                 <div class="execution-option" style="display:block; width:700px; height:40px;">
                     <label for="thread-count"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Threads:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Threads (Count):</label>
                     <input type="range" id="thread-count" name="limit" min="10" max="100" value="10" step="10"
                         list="thread-tickmarks" style="width:510px; left:80px;"></input>
 
@@ -295,7 +295,7 @@
                         <option value="100"></option>
                     </datalist>
 
-                     <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:550px;">
+                     <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
                         <span class="slider-tick-label" style="margin-right:34px;">10</span>
                         <span class="slider-tick-label" style="margin-right:36px;">20</span>
                         <span class="slider-tick-label" style="margin-right:36px;">30</span>
@@ -311,8 +311,8 @@
 
                 <div class="execution-option" style="height:40px; width:600px;">
                     <label for="batch-size"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Batch Size:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Batch Size (Count):</label>
                     <input type="range" id="batch-size" name="limit" min="10" max="100" value="10" step="10"
                         list="batch-tickmarks" style="width:510px; left:80px;"></input>
 
@@ -331,7 +331,7 @@
                         <option value="100"></option>
                     </datalist>
 
-                    <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:550px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
                         <span class="slider-tick-label" style="margin-right:34px;">10</span>
                         <span class="slider-tick-label" style="margin-right:36px;">20</span>
                         <span class="slider-tick-label" style="margin-right:36px;">30</span>
@@ -347,8 +347,8 @@
 
                 <div class="execution-option" style="width:600px; height:40px;">
                     <label for="scan-size-value"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Scan Size:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Scan Size (Count):</label>
                     <input type="range" id="scan-size" name="limit" min="100" max="1000" value="100" step="100"
                         list="can-size-tickmarks" style="width:510px; left:80px;"></input>
 
@@ -367,7 +367,7 @@
                         <option value="1000"></option>
                     </datalist>
 
-                    <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:550px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
                         <span class="slider-tick-label" style="margin-right:28px;">100</span>
                         <span class="slider-tick-label" style="margin-right:28px;">200</span>
                         <span class="slider-tick-label" style="margin-right:28px;">300</span>
@@ -383,8 +383,8 @@
 
                 <div class="execution-option" style="width:600px; height:40px;">
                     <label for="page-size"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Page Size:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Page Size (Count):</label>
                     <input type="range" id="page-size" name="limit" min="100" max="1000" value="100" step="100"
                         list="page-size-tickmarks" style="top:-2px; width:510px; left:100px;"></input>
 
@@ -419,12 +419,12 @@
 
                 <div class="execution-option" style="width:600px; height:40px;">
                     <label for="check-frequency-value"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Frequency:</label>
-                    <input type="range" id="check-frequency" name="limit" min="1" max="10" value="1" step="1"
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Check Every (Days):</label>
+                    <input type="range" id="check-frequency" name="limit" min="1" max="10" value="2" step="1"
                         list="check-frequency-tickmarks" style="width:510px; left:80px;"></input>
 
-                    <label id="check-frequency-value" class="current-value" style="margin-left:15px;">1</label>
+                    <label id="check-frequency-value" class="current-value" style="margin-left:15px;">2</label>
 
                     <datalist id="check-frequency-tickmarks">
                         <option value="1"></option>
@@ -439,7 +439,7 @@
                         <option value="10"></option>
                     </datalist>
 
-                    <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:550px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:550px;">
                         <span class="slider-tick-label" style="margin-right:44px;">1</span>
                         <span class="slider-tick-label" style="margin-right:44px;">2</span>
                         <span class="slider-tick-label" style="margin-right:44px;">3</span>
@@ -455,8 +455,8 @@
 
                 <div class="execution-option" style="height:40px; width:700px;">
                     <label for="retain-period"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Retain For:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Retain (Days):</label>
                     <input type="range" id="retain-period" name="limit" min="10" max="100" value="10" step="10"
                         list="retain-period-tickmarks" style="width:510px; left:80px;"></input>
 
@@ -475,7 +475,7 @@
                         <option value="100"></option>
                     </datalist>
 
-                    <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:700px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:700px;">
                         <span class="slider-tick-label" style="margin-right:34px;">10</span>
                         <span class="slider-tick-label" style="margin-right:36px;">20</span>
                         <span class="slider-tick-label" style="margin-right:36px;">30</span>
@@ -492,14 +492,14 @@
                 
                 <div class="execution-option" style="width:600px; height:40px;">
                     <label for="task-timeout"
-                        style="display:inline-block; width:80px; font-size:14px; font-weight:bold; margin-left:30px;"
-                        class="field">Timeout:</label>
+                        style="display:inline-block; width:90px; font-size:14px; font-weight:bold; margin-left:30px;"
+                        class="field">Task Timeout (Seconds):</label>
                     <input type="range" id="task-timeout" name="limit" min="100" max="1000" value="100" step="100"
                         list="task-timeout-tickmarks" style="top:-2px; width:510px; left:100px;"></input>
 
                     <label id="task-timeout-value" class="current-value" style="margin-left:15px;">100</label>
 
-                    <datalist id="time-out-tickmarks">
+                    <datalist id="task-timeout-tickmarks">
                         <option value="100"></option>
                         <option value="200"></option>
                         <option value="300"></option>
@@ -512,7 +512,7 @@
                         <option value="1000"></option>
                     </datalist>
 
-                    <div class="slider-labels" style="display:block; margin-left:116px; top:18px; width:700px;">
+                    <div class="slider-labels" style="display:block; margin-left:126px; top:18px; width:700px;">
                         <span class="slider-tick-label" style="margin-right:28px;">100</span>
                         <span class="slider-tick-label" style="margin-right:28px;">200</span>
                         <span class="slider-tick-label" style="margin-right:28px;">300</span>
@@ -672,6 +672,7 @@
             <div id="puts-container"
                 style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
             </div>
+
             <div
                 style="position:relative; height:20px; font-size:12px; margin-top:5px; margin-left:10px; margin-bottom:15px;">
                 <button id="executes-collapse" class="undecorated-button" style="width:18px; height:16px;">
@@ -699,6 +700,31 @@
                 style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
             </div>
 
+           <div
+                style="position:relative; height:20px; font-size:12px; margin-top:5px; margin-left:10px; margin-bottom:15px;">
+                <button id="skipped-collapse" class="undecorated-button" style="width:18px; height:16px;">
+                    <img id="skipped-collapse-image" src="{{ url_for('static', filename='images/expand.svg') }}"
+                        style="margin-left:-6px;margin-top:-2px;" width="14" height="14"></img>
+                </button>
+                <label id="skipped-label" class="truncate-label" style="margin-left:-5px">Request Skipped
+                    (count)<label>
+            </div>
+            <div id="skipped-container"
+                style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
+            </div>
+
+           <div
+                style="position:relative; height:20px; font-size:12px; margin-top:5px; margin-left:10px; margin-bottom:15px;">
+                <button id="expired-collapse" class="undecorated-button" style="width:18px; height:16px;">
+                    <img id="expired-collapse-image" src="{{ url_for('static', filename='images/expand.svg') }}"
+                        style="margin-left:-6px;margin-top:-2px;" width="14" height="14"></img>
+                </button>
+                <label id="expired-label" class="truncate-label" style="margin-left:-5px">Request Skipped
+                    (count)<label>
+            </div>
+            <div id="expired-container"
+                style="position:relative; height:180px; overflow:none; font-family: sans-serif; font-size: 12px; padding:5px;">
+            </div>
         </div>
     </div>
 
