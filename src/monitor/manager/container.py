@@ -4,7 +4,7 @@ from manager.command import Command
 from manager.accessor import Accessor
 from manager.storage import Storage
 from manager.snapshot import Snapshot
-from manager.checkpointer import Checkpointer
+from manager.register import Register
 
 class Container(containers.DeclarativeContainer):
 
@@ -12,6 +12,6 @@ class Container(containers.DeclarativeContainer):
     
     accessor = providers.Factory(Accessor, monitor)
     storage = providers.Factory(Storage, monitor)
-    checkpointer = providers.Factory(Checkpointer, monitor, storage)
-    command = providers.Factory(Command, monitor, accessor, checkpointer, storage)
-    snapshot = providers.Factory(Snapshot, monitor, accessor, storage, checkpointer, command)
+    register = providers.Factory(Register, monitor, storage)
+    command = providers.Factory(Command, monitor, accessor, register, storage)
+    snapshot = providers.Factory(Snapshot, monitor, accessor, storage, register, command)
