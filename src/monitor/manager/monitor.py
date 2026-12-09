@@ -9,6 +9,7 @@ class Monitor:
     PUTS = "puts" 
     SKIPPED = "skipped"
     EXPIRED = "expired"
+    EXCEPTIONS = "exceptions"
    
     def __init__(self) -> None:
         print(f"Monitor - [__init__] - started ...")
@@ -25,7 +26,8 @@ class Monitor:
         self.counters[Monitor.PUTS]  = [0] * 24
         self.counters[Monitor.SKIPPED]  = [0] * 24
         self.counters[Monitor.EXPIRED]  = [0] * 24
- 
+        self.counters[Monitor.EXCEPTIONS]  = [0] * 24
+   
         self.log = []
         self.snapshots = []
 
