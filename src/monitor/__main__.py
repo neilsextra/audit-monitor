@@ -112,14 +112,14 @@ if __name__ == "__main__":
     storage = container.storage()
     monitor = container.monitor()
     snapshot = container.snapshot()
-    checkpointer = container.checkpointer()
+    register = container.register()
     command = container.command()
  
     accessor.set_logger(app.logger)
     storage.set_logger(app.logger)
     monitor.set_logger(app.logger)
     snapshot.set_logger(app.logger)
-    checkpointer.set_logger(app.logger)
+    register.set_logger(app.logger)
     command.set_logger(app.logger)
 
     monitor.message("[main] Audit Monitor - started...")
